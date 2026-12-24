@@ -1,0 +1,26 @@
+name: Release
+# Pushing a tag such as v1.0 builds the ready-to-play ZIP and attaches it to a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: game
+      - name: Fetch Godot and check it against the official checksum
+        run: |
+          mkdir -p tools/godot-4.8
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip
+          echo "77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a  godot.zip" | sha512sum -c
+          unzip -q godot.zip -d tools/godot-4.8
+      - run: python3 game/tests/package.py
+      - run: gh release create "$GITHUB_REF_NAME" game/build/INDIA_2070.zip --title "INDIA 2070 $GITHUB_REF_NAME" --notes "Unzip, then double-click PLAY INDIA 2070.bat. Windows only."
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
