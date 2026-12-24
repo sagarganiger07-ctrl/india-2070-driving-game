@@ -2,6 +2,8 @@
 
 A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The flyover is still under construction.
 
+**[Game page](https://india-2070-driving-game.vercel.app)** · **[Download for Windows](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest)**
+
 ![Flying over the unfinished flyover](docs/flying.jpg)
 
 | Monsoon market | Sunset lanes | The flyover |
@@ -12,9 +14,11 @@ A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The fly
 
 Windows, with a graphics card that supports Vulkan.
 
-1. Download this repository (Code, then Download ZIP) and unzip it.
-2. Download Godot 4.8 (standard, Windows 64-bit) free from [godotengine.org](https://godotengine.org/download/archive/) and put `Godot_v4.8-stable_win64.exe` in a folder named `engine` inside this one.
+1. Download `INDIA_2070.zip` from the [latest release](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest). It includes the Godot engine.
+2. Right-click it and choose **Extract All**.
 3. Double-click **PLAY INDIA 2070.bat**.
+
+To run from the source code instead, download Godot 4.8 (standard, Windows 64-bit) from [godotengine.org](https://godotengine.org/download/archive/) and put `Godot_v4.8-stable_win64.exe` in a folder named `engine` inside this one.
 
 The launcher looks for Godot 4.8 in `engine\` inside this folder, then in `..\tools\godot-4.8\`. The first launch prepares files for a few seconds.
 
