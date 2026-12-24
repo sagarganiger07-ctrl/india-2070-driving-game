@@ -32,7 +32,7 @@ var _night_lights: Array[Light3D] = []
 var _dust: Array[GPUParticles3D] = []
 
 
-func build() -> void:
+func build(show_progress := false) -> void:
 	var t0 := Time.get_ticks_msec()
 	rng.seed = 580020   # Hubballi PIN code
 	grid.resize(GX * GZ)
@@ -56,12 +56,28 @@ func build() -> void:
 		for p in e.pts:
 			mark(p, e.hw + (1.7 if has_walk(e) else 0.4), ROAD)
 			mark(p, e.hw, 1 if e.kind == "asphalt" else 2, surface)
+	if show_progress:
+		await _progress("Laying roads and digging potholes")
 	RoadBuilder.new(self).build()
+	if show_progress:
+		await _progress("Not finishing the flyover")
 	ConstructionBuilder.new(self).build()
+	if show_progress:
+		await _progress("Raising landmarks")
 	LandmarkBuilder.new(self).build()
+	if show_progress:
+		await _progress("Putting up 487 buildings")
 	BuildingBuilder.new(self).build()
+	if show_progress:
+		await _progress("Opening shops and hanging wires")
 	PropBuilder.new(self).build()
+	if show_progress:
+		await _progress("Planting trees and crops")
 	NatureBuilder.new(self).build()
+	if show_progress:
+		await _progress("Turning on the lights")
+		while int(JavaScriptBridge.eval("window.warm ? window.warm.left : 0")) > 0:   # graphics programs still compiling
+			await get_tree().process_frame
 	for c: Vector2i in chunks:
 		chunks[c].instance(self, "Chunk_%d_%d" % [c.x, c.y])
 	chunks.clear()
@@ -70,6 +86,13 @@ func build() -> void:
 	add_child(atlas)
 	atlas.render()
 	stats["build_ms"] = Time.get_ticks_msec() - t0
+
+
+## Tells the web page what is being built, and lets it draw that before the next long step.
+func _progress(text: String) -> void:
+	JavaScriptBridge.eval("window.gameProgress && gameProgress('%s')" % text)
+	for k in 2:
+		await get_tree().process_frame
 
 
 func has_walk(e: RoadNet.Edge) -> bool:
@@ -292,6 +315,13 @@ func apply_time() -> void:
 	_sky.set_shader_parameter("cover", t[10])
 	_sky.set_shader_parameter("stars", 1.0 if Game.time_of_day == 2 else 0.0)
 	_env.ambient_light_energy = t[5]
+	if Game.compat:   # this renderer has no usable sky light here, so set an even ambient by hand
+		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_env.ambient_light_color = (t[3] as Color).lerp(t[4], 0.7)
+		_env.ambient_light_energy = [3.6, 2.8, 8.0, 3.4][Game.time_of_day]
+		_env.adjustment_enabled = false
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if Game.quality > 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_sun.directional_shadow_max_distance = 130.0 if Game.quality > 0 else 75.0
 	_env.fog_light_color = t[6]
 	_env.fog_density = t[7]
 	_env.fog_sun_scatter = 0.12 if Game.time_of_day < 2 else 0.0

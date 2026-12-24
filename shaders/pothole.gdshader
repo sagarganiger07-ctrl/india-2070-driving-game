@@ -6,10 +6,18 @@ render_mode depth_draw_opaque;
 uniform sampler2D noise_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform float wetness;
 varying vec3 wp; varying vec2 lp; varying flat vec4 cd;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// Browsers take very long to compile plain texture() inside a loop.
+#define TEX(t, uv) textureLod(t, uv, 0.0)
+#define STEPS 8
+#else
+#define TEX(t, uv) texture(t, uv)
+#define STEPS 14
+#endif
 float bowl(vec2 p) {
-	float a = texture(noise_tex, p * 0.10 + cd.z).a - 0.5;
+	float a = TEX(noise_tex, p * 0.10 + cd.z).a - 0.5;
 	float r = length(p) / cd.w * (1.0 - a * 0.95);
-	float f = texture(noise_tex, p * 0.5 + cd.z).a - 0.5;
+	float f = TEX(noise_tex, p * 0.5 + cd.z).a - 0.5;
 	return cd.x * (1.0 - smoothstep(0.42, 0.86, r)) * (1.0 + f * 0.7);
 }
 void vertex() {
@@ -26,8 +34,8 @@ void fragment() {
 	vec3 dir = normalize((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz);
 	float iy = 1.0 / max(-dir.y, 0.12);
 	vec2 stp = dir.xz * iy;
-	float d = 0.0; vec2 p = lp; float dstep = cd.x * 1.35 / 14.0;
-	for (int i = 0; i < 14; i++) { p = lp + stp * d; if (d >= bowl(p)) break; d += dstep; }
+	float d = 0.0; vec2 p = lp; float dstep = cd.x * 1.35 / float(STEPS);
+	for (int i = 0; i < STEPS; i++) { p = lp + stp * d; if (d >= bowl(p)) break; d += dstep; }
 	float dep = bowl(p);
 	float e = 0.05;
 	vec3 n = normalize(vec3(bowl(p + vec2(e, 0.0)) - bowl(p - vec2(e, 0.0)), 2.0 * e, bowl(p + vec2(0.0, e)) - bowl(p - vec2(0.0, e))));

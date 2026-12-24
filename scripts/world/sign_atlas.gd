@@ -12,6 +12,8 @@ enum S { KIRANA, GIRMIT, PEDHA, MOBILE, MEDICAL, UDUPI, SAREES, ELECTRICAL, CHAI
 	SKYWAY, EV, HORN_OK, BUS, SPEED, POTHOLE, TEMPLE, PLATE, SCHOOL, STATION_WAY, LAKE, BLOW, PLATE2 }
 const SHOPS := 16
 
+var image: Image
+
 # Kannada line, English line, background, text colour
 const DATA := [
 	["ಸಿದ್ಧಾರೂಢ ಕಿರಾಣಿ ಅಂಗಡಿ", "SIDDHAROODHA KIRANA STORES", "b3201c", "ffe04a"],
@@ -76,6 +78,9 @@ static func put(mb: MeshBuilder, i: int, ctr: Vector3, w: float, h: float, mat :
 func render() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	if Game.web:
+		_use(load("res://textures/signs.png"))
+		return
 	var vp := SubViewport.new()
 	vp.size = Vector2i(CELL.x * COLS, CELL.y * ROWS)
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -102,12 +107,15 @@ func render() -> void:
 		_label(bg, d[1], f, Color(d[3]), 14 if single else 72, 100 if single else 46, 66 if single else 27)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	var img := vp.get_texture().get_image()
-	img.generate_mipmaps()
-	var tex := ImageTexture.create_from_image(img)
+	image = vp.get_texture().get_image()
+	image.generate_mipmaps()
+	_use(ImageTexture.create_from_image(image))
+	vp.queue_free()
+
+
+func _use(tex: Texture2D) -> void:
 	(Mats.get_mat("sign") as ShaderMaterial).set_shader_parameter("atlas", tex)
 	(Mats.get_mat("holo") as ShaderMaterial).set_shader_parameter("atlas", tex)
-	vp.queue_free()
 
 
 func _label(p: Control, text: String, f: Font, col: Color, y: float, h: float, size: int) -> void:

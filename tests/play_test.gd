@@ -72,7 +72,7 @@ func secs(s: float) -> void:
 
 
 func _world() -> void:
-	var city: Node3D = Game.attach_city(self)
+	var city: Node3D = await Game.attach_city(self)
 	var net: RoadNet = city.net
 	var bad := []
 	for n: String in net.nodes:

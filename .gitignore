@@ -3,3 +3,4 @@ build/
 *.log
 engine/
 __pycache__/
+.playwright-mcp/

@@ -9,7 +9,7 @@ func _ready() -> void:
 			dir = a.trim_prefix("--out=")
 		if a.begins_with("--time="):
 			Game.time_of_day = int(a.trim_prefix("--time="))
-	var city: Node3D = Game.attach_city(self)
+	var city: Node3D = await Game.attach_city(self)
 	print("STATS ", city.stats, " potholes=", city.potholes.size(), " shapes=", city.body.get_child_count())
 	var cam := Camera3D.new()
 	cam.fov = 65

@@ -2,7 +2,7 @@
 
 A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The flyover is still under construction.
 
-**[Game page](https://india-2070-driving-game.vercel.app)** · **[Download for Windows](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest)**
+**[Play in the browser](https://india-2070-driving-game.vercel.app)** · **[Download for Windows](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest)**
 
 ![Flying over the unfinished flyover](docs/flying.jpg)
 
@@ -12,7 +12,9 @@ A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The fly
 
 ## Play
 
-Windows, with a graphics card that supports Vulkan.
+**In the browser:** open [india-2070-driving-game.vercel.app](https://india-2070-driving-game.vercel.app) on a computer with an up-to-date Chrome, Edge or Firefox. Nothing to install.
+
+**On Windows,** with better graphics, if your graphics card supports Vulkan:
 
 1. Download `INDIA_2070.zip` from the [latest release](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest). It includes the Godot engine.
 2. Right-click it and choose **Extract All**.
@@ -58,6 +60,15 @@ Settings: day, sunset, night or monsoon; three quality levels; volume; traffic a
 - `scripts/world/` builds the whole city from code; `vehicles/`, `traffic/`, `gameplay/`, `ui/`, `core/`
 - `shaders/`, `textures/`, `audio/` everything is original; `asset_tools/` has the Python scripts that generated the textures and sounds
 - `tests/` automated play-tests: `bash tests/run_tests.sh`
+- `web/` loading page, page for the Windows version and tools for the browser version
+
+## Browser version
+
+Needs the Godot 4.8 web export templates (`version.txt`, `web_nothreads_release.zip`, `web_nothreads_debug.zip`) in `../tools/godot-4.8/web_templates/`.
+
+- `bash web/build.sh` builds `build/web`. Serve that folder with any web server, for example `python -m http.server`. The published build is on the `web-build` branch.
+- `web/warm.js` compiles the graphics programs listed in `web/programs.json` side by side, which cuts the first load on Windows from over 90 seconds to about 12. After changing a shader, material or the Godot version the game still works, but loads slowly until the list is captured again: record each program's sources, attributes and draw calls in the browser, then run `web/pack_programs.py`.
+- Signs and Kannada text come from images made by `asset_tools/bake_text.tscn`, because browsers cannot use the Windows fonts. Run it again after changing a sign.
 
 ## Known limitations
 
@@ -66,7 +77,8 @@ Settings: day, sunset, night or monsoon; three quality levels; volume; traffic a
 - Vehicles and people are modelled in code, so they look stylised up close.
 - Damage is shown by score and suspension health, not by bent panels.
 - Pedestrians step away from the car and cannot be hit.
-- Keyboard and mouse only.
+- Keyboard and mouse only, so no phones.
+- The browser version has simpler shadows, light and road reflections than the Windows version, and lowers its sharpness on slow computers.
 - Kannada text uses a font already in Windows (Nirmala UI). On a PC without a Kannada font it may show as boxes.
 
 Cost: Rs 0. Made with Godot Engine (MIT licence, godotengine.org).

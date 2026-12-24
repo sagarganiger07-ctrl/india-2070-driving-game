@@ -43,7 +43,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("camera"):
 		view = (view + 1) % VIEWS.size()
 		Sfx.play("click", -8.0)
-	elif ev is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif ev is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+			or (Game.web and (ev as InputEventMouseMotion).button_mask != 0)):
 		_orbit += (ev as InputEventMouseMotion).relative * 0.0032
 		_orbit.y = clampf(_orbit.y, -0.5, 0.9)
 		_orbit_t = 1.4

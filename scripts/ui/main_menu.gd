@@ -32,7 +32,7 @@ func _ready() -> void:
 		root.add_child(_loading)
 		await get_tree().process_frame
 		await get_tree().process_frame
-	Game.attach_city(self)
+	await Game.attach_city(self, Game.web)
 	_cam = Camera3D.new()
 	_cam.fov = 58
 	_cam.far = 1400
@@ -45,6 +45,8 @@ func _ready() -> void:
 		root.move_child(_loading, -1)
 		for k in 10:
 			await get_tree().process_frame
+		if Game.web:
+			JavaScriptBridge.eval("window.gameReady && gameReady()")
 		var tw := create_tween()
 		tw.tween_property(_loading, "modulate:a", 0.0, 0.5)
 		tw.tween_callback(_loading.queue_free)
@@ -71,7 +73,7 @@ func _build(root: Control) -> void:
 	_side.offset_bottom = -50
 	_side.add_theme_constant_override("separation", 10)
 	root.add_child(_side)
-	_side.add_child(Ui.label("ಭಾರತ ೨೦೭೦", 26, Ui.CYAN, 600, false))
+	_side.add_child(Ui.kannada(0, Ui.TITLE_KN, 26, Ui.CYAN))
 	var t := Ui.label("INDIA 2070", 84, Ui.TEXT, 700)
 	t.add_theme_constant_override("line_spacing", -10)
 	_side.add_child(t)
@@ -88,6 +90,7 @@ func _build(root: Control) -> void:
 		_side.add_child(b)
 	var ex := Ui.button("EXIT")
 	ex.pressed.connect(func(): get_tree().quit())
+	ex.visible = not Game.web   # a browser tab is closed, not exited
 	_side.add_child(ex)
 	_content = Control.new()
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -129,7 +132,7 @@ func _show(id: String) -> void:
 
 func _missions() -> Control:
 	var p := Ui.panel(26, 0.90)
-	p.custom_minimum_size.x = 660
+	p.custom_minimum_size.x = 700 if Game.web else 660   # the browser font is wider
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	p.add_child(v)
@@ -147,7 +150,7 @@ func _missions() -> Control:
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_theme_constant_override("separation", 14)
 		h.add_child(Ui.label(m.name, 22, Ui.TEXT, 700))
-		h.add_child(Ui.label(m.kn, 16, Ui.CYAN, 600, false))
+		h.add_child(Ui.kannada(i + 1, m.kn, 16, Ui.CYAN))
 		var gap := Control.new()
 		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

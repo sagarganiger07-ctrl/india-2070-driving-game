@@ -62,7 +62,7 @@ func close() -> void:
 	visible = false
 	Game.save_settings()
 	get_tree().paused = false
-	if not Game.autotest:
+	if not Game.autotest and not Game.web:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

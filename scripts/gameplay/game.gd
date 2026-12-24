@@ -14,7 +14,7 @@ var _rain: GPUParticles3D
 
 
 func _ready() -> void:
-	city = Game.attach_city(self)
+	city = await Game.attach_city(self)
 	var data: Dictionary = Missions.LIST[Game.mission]
 	var v: int = data.vehicle if data.vehicle >= 0 else Game.vehicle
 	player = load("res://scenes/flying_car.tscn" if v == 1 else "res://scenes/player_car.tscn").instantiate()
@@ -60,7 +60,7 @@ func _ready() -> void:
 
 
 func _capture(on: bool) -> void:
-	if not Game.autotest:
+	if not Game.autotest and not Game.web:   # in a browser, drag to look around instead
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
 

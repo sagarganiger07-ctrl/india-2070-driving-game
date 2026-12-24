@@ -81,6 +81,7 @@ func _emit(nm: String, mesh: Mesh, xs: Array[Transform3D], shadow: bool, vis := 
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
+		mm.use_colors = Game.compat   # that renderer draws instances black without colours
 		mm.mesh = mesh
 		mm.instance_count = cells[k].size()
 		var o := Vector3(k.x * 130.0 + 65.0, 0, k.y * 130.0 + 65.0)
@@ -88,6 +89,8 @@ func _emit(nm: String, mesh: Mesh, xs: Array[Transform3D], shadow: bool, vis := 
 			var x: Transform3D = cells[k][i]
 			x.origin -= o
 			mm.set_instance_transform(i, x)
+			if Game.compat:
+				mm.set_instance_color(i, Color.WHITE)
 			var v := rng.randf_range(0.78, 1.12)
 			mm.set_instance_custom_data(i, Color(v * rng.randf_range(0.92, 1.18), v, v * rng.randf_range(0.7, 1.0), 1.0))
 		var mi := MultiMeshInstance3D.new()

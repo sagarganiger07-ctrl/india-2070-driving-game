@@ -41,6 +41,7 @@ func setup(c: Node3D, p: VehicleBase, count: int) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
+		mm.use_colors = Game.compat   # that renderer draws instances black without colours
 		mm.mesh = VehicleModels.person(k)
 		mm.instance_count = n[k]
 		mm.custom_aabb = AABB(Vector3(-450, -1, -300), Vector3(850, 20, 620))
@@ -51,6 +52,8 @@ func setup(c: Node3D, p: VehicleBase, count: int) -> void:
 		add_child(mi)
 	for q in people:
 		var c2 := Color.from_hsv(_rng.randf(), _rng.randf_range(0.35, 0.85), _rng.randf_range(0.45, 0.9)) if q.kind != 3 else Color(0.88, 0.87, 0.82)
+		if Game.compat:
+			_mm[q.kind].set_instance_color(q.i, Color.WHITE)
 		_mm[q.kind].set_instance_custom_data(q.i, Color(c2.r, c2.g, c2.b, _rng.randf() if q.has("pts") else 2.0 + _rng.randf()))
 
 
