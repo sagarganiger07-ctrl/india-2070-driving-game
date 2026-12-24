@@ -1,0 +1,68 @@
+# INDIA 2070 – INDIAN CITY DRIVING CHALLENGE
+
+A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The flyover is still under construction.
+
+![Flying over the unfinished flyover](docs/flying.jpg)
+
+| Monsoon market | Sunset lanes | The flyover |
+|---|---|---|
+| ![Monsoon](docs/monsoon.jpg) | ![Sunset](docs/sunset.jpg) | ![Flyover](docs/flyover.jpg) |
+
+## Play
+
+Windows, with a graphics card that supports Vulkan.
+
+1. Download this repository (Code, then Download ZIP) and unzip it.
+2. Download Godot 4.8 (standard, Windows 64-bit) free from [godotengine.org](https://godotengine.org/download/archive/) and put `Godot_v4.8-stable_win64.exe` in a folder named `engine` inside this one.
+3. Double-click **PLAY INDIA 2070.bat**.
+
+The launcher looks for Godot 4.8 in `engine\` inside this folder, then in `..\tools\godot-4.8\`. The first launch prepares files for a few seconds.
+
+To edit the game: open Godot, choose Import, select `project.godot`, then press F5.
+
+## Controls
+
+| Key | Car | Flying EV |
+|---|---|---|
+| W / S | Accelerate / brake, reverse | Forward / back |
+| A / D | Steer | Slide left / right |
+| Q / E | | Turn |
+| SPACE | Handbrake | Climb |
+| SHIFT | | Descend |
+| F | | Take off / auto-land |
+| B | | Boost |
+| C / mouse | Change camera / look around | same |
+| H, G, R | Headlights, horn, reset to road | same |
+| TAB, ESC | Show controls, pause | same |
+
+## Missions
+
+1. **First Gear to Durgadbail**: residential lanes to the market
+2. **Flyover Since 2031**: around the unfinished flyover
+3. **Suspension Test**: potholes drain your suspension health
+4. **Halli Express**: village and farm roads
+5. **Namma Skyway**: fly the EV through sky rings and land on the Skyport
+6. **Free Roam**: no timer, 15 hidden Dharwad pedhas, and a flyover gap you can jump
+
+Scoring: checkpoint +150, dodge +10 to +50 (streak), near miss +25, pedha +100, moving a cow with the horn +30, gap jump +500. Pothole -10, crash -15 to -80, red light -50. Finishing gives +500 plus 10 per second left. The EV recharges on the green pads.
+
+Settings: day, sunset, night or monsoon; three quality levels; volume; traffic amount; fullscreen or window.
+
+## Folders
+
+- `scenes/` menu, city, both vehicles, HUD, pause menu
+- `scripts/world/` builds the whole city from code; `vehicles/`, `traffic/`, `gameplay/`, `ui/`, `core/`
+- `shaders/`, `textures/`, `audio/` everything is original; `asset_tools/` has the Python scripts that generated the textures and sounds
+- `tests/` automated play-tests: `bash tests/run_tests.sh`
+
+## Known limitations
+
+- Hubballi-inspired, not a street-accurate map. Shop names are invented.
+- The city is about 0.7 x 0.5 km. Building interiors cannot be entered.
+- Vehicles and people are modelled in code, so they look stylised up close.
+- Damage is shown by score and suspension health, not by bent panels.
+- Pedestrians step away from the car and cannot be hit.
+- Keyboard and mouse only.
+- Kannada text uses a font already in Windows (Nirmala UI). On a PC without a Kannada font it may show as boxes.
+
+Cost: Rs 0. Made with Godot Engine (MIT licence, godotengine.org).
