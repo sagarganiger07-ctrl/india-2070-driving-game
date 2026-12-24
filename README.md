@@ -67,7 +67,7 @@ Settings: day, sunset, night or monsoon; three quality levels; volume; traffic a
 Needs the Godot 4.8 web export templates (`version.txt`, `web_nothreads_release.zip`, `web_nothreads_debug.zip`) in `../tools/godot-4.8/web_templates/`.
 
 - `bash web/build.sh` builds `build/web`. Serve that folder with any web server, for example `python -m http.server`. The published build is on the `web-build` branch.
-- `web/warm.js` compiles the graphics programs listed in `web/programs.json` side by side, which cuts the first load on Windows from over 90 seconds to about 12. After changing a shader, material or the Godot version the game still works, but loads slowly until the list is captured again: record each program's sources, attributes and draw calls in the browser, then run `web/pack_programs.py`.
+- `web/warm.js` compiles the graphics programs listed in `web/programs.json` side by side, which cuts the first load on Windows from over 90 seconds to about 12. After changing a shader, material or the Godot version the game still works, but loads slowly until the list is captured again (switching the 3D scale away from 1.0 also needs other programs): record each program's sources, attributes and draw calls in the browser, then run `web/pack_programs.py`.
 - Signs and Kannada text come from images made by `asset_tools/bake_text.tscn`, because browsers cannot use the Windows fonts. Run it again after changing a sign.
 
 ## Known limitations
@@ -78,7 +78,7 @@ Needs the Godot 4.8 web export templates (`version.txt`, `web_nothreads_release.
 - Damage is shown by score and suspension health, not by bent panels.
 - Pedestrians step away from the car and cannot be hit.
 - Keyboard and mouse only, so no phones.
-- The browser version has simpler shadows, light and road reflections than the Windows version, and lowers its sharpness on slow computers.
+- The browser version has simpler shadows, light and road reflections than the Windows version and draws small details only near the car. On laptops with two graphics chips, browsers often use the weak one: in Windows Settings > System > Display > Graphics, set the browser to High performance for about three times the speed.
 - Kannada text uses a font already in Windows (Nirmala UI). On a PC without a Kannada font it may show as boxes.
 
 Cost: Rs 0. Made with Godot Engine (MIT licence, godotengine.org).

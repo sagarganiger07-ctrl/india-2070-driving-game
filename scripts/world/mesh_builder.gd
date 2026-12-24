@@ -12,6 +12,21 @@ class Surf:
 
 var surfs := {}
 var xf := Transform3D.IDENTITY
+## Browser version: parts under a metre go to a second set of smaller blocks (Vector2i cell -> MeshBuilder),
+## which are only drawn near the player. Null keeps everything in this mesh.
+var small: Variant = null
+const SMALL := 1.0
+const SMALL_CELL := 40.0
+
+
+func _small_at(p: Vector3) -> MeshBuilder:
+	p = xf * p
+	var k := Vector2i(floori(p.x / SMALL_CELL), floori(p.z / SMALL_CELL))
+	var d: Dictionary = small
+	if not d.has(k):
+		d[k] = MeshBuilder.new()
+	(d[k] as MeshBuilder).xf = xf
+	return d[k]
 
 
 func surf(mat: String) -> Surf:
@@ -49,6 +64,9 @@ func tri(mat: String, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 
 ## Box from centre and size; UVs are in metres. `rot` is a local basis.
 func box(mat: String, ctr: Vector3, size: Vector3, col: Color, rot := Basis.IDENTITY, bottom := false) -> void:
+	if small != null and maxf(size.x, maxf(size.y, size.z)) < SMALL:
+		_small_at(ctr).box(mat, ctr, size, col, rot, bottom)
+		return
 	# The city is mostly boxes, so this writes whole arrays at once instead of calling quad().
 	var s := surf(mat)
 	var o := xf * ctr
@@ -92,6 +110,9 @@ func box(mat: String, ctr: Vector3, size: Vector3, col: Color, rot := Basis.IDEN
 
 
 func cyl(mat: String, p0: Vector3, p1: Vector3, r0: float, r1: float, segs: int, col: Color, caps := true) -> void:
+	if small != null and maxf(p0.distance_to(p1), maxf(r0, r1) * 2.0) < SMALL:
+		_small_at(p0).cyl(mat, p0, p1, r0, r1, segs, col, caps)
+		return
 	var ax := (p1 - p0).normalized()
 	var u := ax.cross(Vector3.FORWARD if absf(ax.z) < 0.9 else Vector3.RIGHT).normalized()
 	var w := ax.cross(u)
@@ -169,6 +190,9 @@ func _cap(mat: String, ring: PackedVector3Array, col: Color, flip: bool) -> void
 
 
 func ball(mat: String, ctr: Vector3, r: Vector3, col: Color, segs := 10, rows := 6) -> void:
+	if small != null and maxf(r.x, maxf(r.y, r.z)) * 2.0 < SMALL:
+		_small_at(ctr).ball(mat, ctr, r, col, segs, rows)
+		return
 	var s := surf(mat)
 	var k := s.v.size()
 	for i in rows + 1:

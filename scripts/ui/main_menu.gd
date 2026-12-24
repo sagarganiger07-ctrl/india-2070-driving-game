@@ -45,6 +45,8 @@ func _ready() -> void:
 		root.move_child(_loading, -1)
 		for k in 10:
 			await get_tree().process_frame
+			if not is_inside_tree():   # already left the menu
+				return
 		if Game.web:
 			JavaScriptBridge.eval("window.gameReady && gameReady()")
 		var tw := create_tween()

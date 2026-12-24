@@ -47,6 +47,9 @@ void fragment() {
 	col *= mix(1.0, 0.55, wetness);
 	rough = mix(rough, 0.42, wetness);
 	rough = mix(rough, 0.04, pud);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	col += 0.025;   // no sky reflections in browsers, so shaded roads would be black
+#endif
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.35, 0.6, wetness);

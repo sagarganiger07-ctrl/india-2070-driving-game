@@ -9,6 +9,13 @@ window.startWarm = async function (canvas) {
 	const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: true, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
 	if (!gl) return;
 	const R = WebGL2RenderingContext.prototype, par = gl.getExtension('KHR_parallel_shader_compile');
+	// Once per frame the engine asks whether the scissor test is on. A browser only answers after the graphics chip
+	// has caught up, which cost over 40% of the time. Keep track of it here instead.
+	let scissor = false;
+	gl.enable = c => { if (c === gl.SCISSOR_TEST) scissor = true; R.enable.call(gl, c); };
+	gl.disable = c => { if (c === gl.SCISSOR_TEST) scissor = false; R.disable.call(gl, c); };
+	gl.getParameter = q => q === gl.SCISSOR_TEST ? scissor : R.getParameter.call(gl, q);
+	gl.isEnabled = c => c === gl.SCISSOR_TEST ? scissor : R.isEnabled.call(gl, c);
 	const generic = t => t.includes('#define BASE_PASS') && !t.includes('#define DISABLE_LIGHTMAP');
 	const source = new Map(), parts = new Map(), stand = new Map(), ready = new Map();
 	const DEAD = {};
@@ -93,8 +100,15 @@ window.startWarm = async function (canvas) {
 	};
 	stat.total = stat.left = d.first;
 	await wait(list.slice(0, d.first), true);
-	// the rest is only needed in the city; a few at a time, so the menu stays smooth
+	// The rest is only needed in the city: a few at a time in the menu, and one now and then while driving,
+	// because compiling takes a third of the frame rate.
 	while (!window.gameShown) await new Promise(r => setTimeout(r, 200));
-	for (let i = d.first; i < list.length; i += 4) await wait(list.slice(i, i + 4).filter(e => !e.p));
+	for (let i = d.first; i < list.length;) {
+		const n = window.gamePlaying ? 1 : 4;
+		const some = list.slice(i, i + n).filter(e => !e.p);
+		i += n;
+		await wait(some);
+		if (some.length && window.gamePlaying) await new Promise(r => setTimeout(r, 1500));
+	}
 	stat.done = true;
 };

@@ -158,10 +158,15 @@ func _process(dt: float) -> void:
 	_dist.text = "%d m to go" % roundi(d) if d > 0.0 else m.data.kn
 	var t: float = m.limit - m.elapsed if m.limit > 0.0 else m.elapsed
 	_time.text = Ui.clock(ceilf(maxf(t, 0.0)) if m.limit > 0.0 else t)
-	_time.add_theme_color_override("font_color", Color(1, 0.35, 0.28) if m.limit > 0.0 and t < 15.0 else Ui.TEXT)
+	var tc := Color(1, 0.35, 0.28) if m.limit > 0.0 and t < 15.0 else Ui.TEXT
+	if _time.get_theme_color("font_color") != tc:
+		_time.add_theme_color_override("font_color", tc)
 	_score.text = str(m.score)
 	_health.value = m.health
-	(_health.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(1, 0.3, 0.2).lerp(Color(0.35, 1.0, 0.6), m.health / 100.0)
+	var hc := Color(1, 0.3, 0.2).lerp(Color(0.35, 1.0, 0.6), m.health / 100.0)
+	var fill := _health.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill.bg_color != hc:
+		fill.bg_color = hc
 	_count.visible = m.countdown > 0.0
 	_count.text = str(ceili(m.countdown))
 	_fps.text = "%d fps" % Engine.get_frames_per_second()

@@ -37,6 +37,15 @@ func _detach() -> void:
 		await _traffic()
 	elif case == "soak":
 		await _soak()
+	elif case.begins_with("look"):   # one picture of the first mission's start, to compare renderers
+		Game.traffic_count = 0
+		Game.time_of_day = int(case.substr(4))
+		await load_game(0)
+		await secs(4.0)
+		var tag := "%s_%d" % ["gl" if Game.compat else "fwd", Game.time_of_day]
+		get_viewport().get_texture().get_image().save_png("res://build/web_look/look_%s.png" % tag)
+	elif case == "webperf":
+		await _webperf()
 	elif case.begins_with("roam"):
 		await _roam()
 	elif case.begins_with("m"):
@@ -632,3 +641,38 @@ func _pilot(p: FlyingCar) -> void:
 			p.toggle_flight()
 		return
 	p.ai = {"throttle": clampf(flat / 22.0, 0.15, 1.0) * clampf(1.0 - absf(ang) * 0.9, 0.05, 1.0), "steer": clampf(ang * 2.0, -1, 1), "lift": clampf(v.y * 0.35, -1, 1)}
+
+
+## Frame rate of the opening view with one setting changed at a time (browser version).
+func _webperf() -> void:
+	Game.traffic_count = 16
+	await load_game(0)
+	await secs(6.0)
+	var vp := get_viewport()
+	var sun: DirectionalLight3D = Game.city._sun
+	var env: Environment = Game.city._env
+	print("INFO window ", DisplayServer.window_get_size(), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	var hud: Array[CanvasItem] = []
+	for l in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		for c in l.get_children():
+			if c is CanvasItem and (c as CanvasItem).visible:
+				hud.append(c)
+	var sky: Sky = env.sky
+	for v: String in ["base", "nosky", "nohud", "no3d", "noshadow", "nocity", "s0.5", "base"]:
+		vp.scaling_3d_scale = 0.5 if v == "s0.5" else 1.0
+		vp.msaa_3d = Viewport.MSAA_DISABLED
+		sun.shadow_enabled = v != "noshadow"
+		env.background_mode = Environment.BG_COLOR if v == "nosky" else Environment.BG_SKY
+		env.sky = null if v == "nosky" else sky
+		vp.disable_3d = v == "no3d"
+		Game.city.visible = v != "nocity"
+		for c in hud:
+			c.visible = v != "nohud"
+		for k in 12:
+			await get_tree().process_frame
+		var t0 := Time.get_ticks_usec()
+		var n := 0
+		while Time.get_ticks_usec() - t0 < 3000000:
+			await get_tree().process_frame
+			n += 1
+		print("INFO %s fps %.1f" % [v, n / 3.0])

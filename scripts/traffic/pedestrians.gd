@@ -54,12 +54,14 @@ func setup(c: Node3D, p: VehicleBase, count: int) -> void:
 		var c2 := Color.from_hsv(_rng.randf(), _rng.randf_range(0.35, 0.85), _rng.randf_range(0.45, 0.9)) if q.kind != 3 else Color(0.88, 0.87, 0.82)
 		if Game.compat:
 			_mm[q.kind].set_instance_color(q.i, Color.WHITE)
-		_mm[q.kind].set_instance_custom_data(q.i, Color(c2.r, c2.g, c2.b, _rng.randf() if q.has("pts") else 2.0 + _rng.randf()))
+		q.look = Color(c2.r, c2.g, c2.b, _rng.randf() if q.has("pts") else 2.0 + _rng.randf())
+		_mm[q.kind].set_instance_custom_data(q.i, q.look)
 
 
 func _process(dt: float) -> void:
 	var pp := Vector2(player.global_position.x, player.global_position.z)
 	var low := player.global_position.y < 3.0
+	var near := [0, 0, 0, 0]
 	for q in people:
 		var p: Vector2
 		var yaw: float
@@ -82,4 +84,13 @@ func _process(dt: float) -> void:
 			q.dodge = move_toward(q.dodge, need, dt * 9.0)
 			if q.dodge > 0.0:
 				p += (r.normalized() if r.length() > 0.05 else Vector2.RIGHT) * q.dodge
+		if Game.compat:   # browser version: only draw the people nearby
+			if p.distance_squared_to(pp) > 110.0 * 110.0:
+				continue
+			q.i = near[q.kind]
+			near[q.kind] += 1
+			_mm[q.kind].set_instance_custom_data(q.i, q.look)
 		_mm[q.kind].set_instance_transform(q.i, Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, q.y, p.y)))
+	if Game.compat:
+		for k in KINDS:
+			_mm[k].visible_instance_count = near[k]

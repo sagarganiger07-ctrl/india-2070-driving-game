@@ -14,6 +14,7 @@ var surface := PackedByteArray()       ## 0 soil, 1 asphalt, 2 dirt/gravel
 var rng := RandomNumberGenerator.new()
 var body: StaticBody3D
 var chunks := {}
+var _small := {}   ## small parts for the browser version, see MeshBuilder.small
 var potholes: Array[Dictionary] = []   ## {pos, r, depth, water}
 var breakers: Array[Dictionary] = []   ## {pos, dir, hw}
 var pedhas: Array[Vector3] = []        ## collectible positions
@@ -81,6 +82,9 @@ func build(show_progress := false) -> void:
 	for c: Vector2i in chunks:
 		chunks[c].instance(self, "Chunk_%d_%d" % [c.x, c.y])
 	chunks.clear()
+	for c: Vector2i in _small:
+		(_small[c] as MeshBuilder).instance(self, "Small_%d_%d" % [c.x, c.y], false).visibility_range_end = 80.0
+	_small.clear()
 	_environment()
 	var atlas := SignAtlas.new()
 	add_child(atlas)
@@ -103,6 +107,8 @@ func mb_at(p: Vector3) -> MeshBuilder:
 	var c := Vector2i(floori(p.x / 110.0), floori(p.z / 110.0))
 	if not chunks.has(c):
 		chunks[c] = MeshBuilder.new()
+		if Game.compat:
+			chunks[c].small = _small
 	return chunks[c]
 
 
@@ -317,8 +323,13 @@ func apply_time() -> void:
 	_env.ambient_light_energy = t[5]
 	if Game.compat:   # this renderer has no usable sky light here, so set an even ambient by hand
 		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		_env.ambient_light_color = (t[3] as Color).lerp(t[4], 0.7)
-		_env.ambient_light_energy = [3.6, 2.8, 8.0, 3.4][Game.time_of_day]
+		var amb := (t[3] as Color).lerp(t[4], 0.7).srgb_to_linear()
+		var g := amb.get_luminance()
+		_env.ambient_light_color = amb.lerp(Color(g, g, g), 0.7).linear_to_srgb()
+		_env.ambient_light_energy = [3.1, 2.3, 6.4, 2.9][Game.time_of_day]
+		_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC   # softer contrast, closest to the Windows picture
+		_env.tonemap_exposure = [1.0, 1.4, 1.4, 1.1][Game.time_of_day]
+		_sun.light_energy *= 0.75
 		_env.adjustment_enabled = false
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if Game.quality > 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_sun.directional_shadow_max_distance = 130.0 if Game.quality > 0 else 75.0

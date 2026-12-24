@@ -17,8 +17,6 @@ var city: Node3D = null     ## built once, then moved between menu and game
 var autotest := false
 var web := OS.has_feature("web")
 var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"   ## simpler renderer, used in browsers
-var _scale := 1.0
-var _slow_t := 0.0
 
 const KEYS := {
 	"accelerate": [KEY_W, KEY_UP], "brake": [KEY_S, KEY_DOWN],
@@ -81,32 +79,15 @@ func apply_settings() -> void:
 			else DisplayServer.WINDOW_MODE_WINDOWED)
 	var vp := get_viewport()
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
-	_scale = [0.77, 1.0, 1.0][quality]
-	vp.scaling_3d_scale = _scale
-	if web:
-		_scale = 1.0   # _process raises it on computers that are fast enough
+	vp.scaling_3d_scale = [0.77, 1.0, 1.0][quality]
+	if web:   # always sharp: drawing fewer pixels blurs the picture and hardly helps the speed
+		vp.scaling_3d_scale = 1.0
+		vp.msaa_3d = [Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][quality], true)
 	if city:
 		city.apply_time()
 
 
-## Browsers often run on weak built-in graphics, so draw fewer pixels there while the game is slow.
-func _process(dt: float) -> void:
-	if not web or city == null or dt > 0.5:
-		return
-	_slow_t += dt
-	if _slow_t < 2.0:
-		return
-	_slow_t = 0.0
-	var fps := Engine.get_frames_per_second()
-	var vp := get_viewport()
-	if fps < 30.0:
-		vp.scaling_3d_scale = maxf(vp.scaling_3d_scale - 0.12, 0.5)
-	elif fps > 52.0 and vp.scaling_3d_scale < _scale:
-		vp.scaling_3d_scale = minf(vp.scaling_3d_scale + 0.04, _scale)
-
-
-## Moves the cached city under `parent`, building it the first time.
 func attach_city(parent: Node, show_progress := false) -> Node3D:
 	if city == null:
 		city = load("res://scripts/world/city.gd").new()
@@ -126,6 +107,8 @@ func change_scene(path: String) -> void:
 	get_tree().paused = false
 	if city and city.get_parent():
 		city.get_parent().remove_child(city)
+	if web:   # the page prepares graphics programs more gently while playing, see web/warm.js
+		JavaScriptBridge.eval("window.gamePlaying = %s" % str(not path.contains("main_menu")))
 	get_tree().change_scene_to_file(path)
 
 

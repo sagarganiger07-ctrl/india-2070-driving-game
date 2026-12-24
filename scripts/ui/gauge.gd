@@ -4,12 +4,16 @@ extends Control
 
 var player: VehicleBase
 var _s := 0.0
+var _wait := 0.0
 
 
 func _process(dt: float) -> void:
 	if player:
 		_s = lerpf(_s, absf(player.speed) * 3.6, minf(1.0, dt * 12.0))
-		queue_redraw()
+		_wait -= dt
+		if _wait <= 0.0:   # redrawing the dial is slow in browsers, and nobody can read it faster than this
+			_wait = 0.05 if Game.compat else 0.0
+			queue_redraw()
 
 
 func _text(p: Vector2, t: String, px: int, col: Color, w := 600) -> void:
