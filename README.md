@@ -2,7 +2,13 @@
 
 A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The flyover is still under construction.
 
-**[Play in the browser](https://india-2070-driving-game.vercel.app)** · **[Download for Windows](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest)**
+[![Play in your browser](docs/play.svg)](https://india-2070-driving-game.vercel.app)
+
+**Play now: [india-2070-driving-game.vercel.app](https://india-2070-driving-game.vercel.app)** · **[Download for Windows](https://github.com/sagarganiger07-ctrl/india-2070-driving-game/releases/latest)** (better graphics)
+
+[![Driving in the browser version. Click to play.](docs/browser.jpg)](https://india-2070-driving-game.vercel.app)
+
+The Windows version:
 
 ![Flying over the unfinished flyover](docs/flying.jpg)
 
@@ -12,7 +18,7 @@ A 3D driving game set in a Hubballi-inspired city in 2070. The cars fly. The fly
 
 ## Play
 
-**In the browser:** open [india-2070-driving-game.vercel.app](https://india-2070-driving-game.vercel.app) on a computer with an up-to-date Chrome, Edge or Firefox. Nothing to install.
+**In the browser:** open [india-2070-driving-game.vercel.app](https://india-2070-driving-game.vercel.app) on a computer with a keyboard. Nothing to install. Tested in Chrome; Edge and Firefox should work but have not been tested yet.
 
 **On Windows,** with better graphics, if your graphics card supports Vulkan:
 

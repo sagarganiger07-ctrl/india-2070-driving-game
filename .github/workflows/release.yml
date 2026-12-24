@@ -19,8 +19,12 @@ jobs:
           echo "77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a  godot.zip" | sha512sum -c
           unzip -q godot.zip -d tools/godot-4.8
       - run: python3 game/tests/package.py
-      - run: gh release create "$GITHUB_REF_NAME" game/build/INDIA_2070.zip --title "INDIA 2070 $GITHUB_REF_NAME" --notes "Unzip, then double-click PLAY INDIA 2070.bat. Windows only."
+      - run: gh release create "$GITHUB_REF_NAME" game/build/INDIA_2070.zip --title "INDIA 2070 $GITHUB_REF_NAME" --notes "$NOTES"
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          NOTES: |
+            **Play in your browser, nothing to download: https://india-2070-driving-game.vercel.app**
+
+            **Windows version (better graphics):** download `INDIA_2070.zip` below, right-click it and choose Extract All, then double-click `PLAY INDIA 2070.bat`.
